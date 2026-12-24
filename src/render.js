@@ -1,4 +1,4 @@
-const origin='https://poke-timeline-guide.effervescentdumpling8.chatgpt.site'
+const origin='SITE_ORIGIN'
 const menu={'/':'Watch order','/series/':'Series','/movies/':'Movies','/specials/':'Specials','/journey/':'My Journey','/guide/':'Guide & sources'}
 const routes=new Map(Object.keys(menu).map(p=>[p,{}]))
 for(const r of rows){
