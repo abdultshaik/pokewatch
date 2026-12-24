@@ -5,6 +5,8 @@ const combine=(...names)=>names.map(n=>read(n+'.js')).join(';\n')
 const url=new URL(process.env.SITE_URL||'http://localhost:8080/')
 const base=url.pathname.replace(/\/$/,'')
 const origin=url.origin+base
+const verification=process.env.GOOGLE_SITE_VERIFICATION||''
+if(verification&&!/^[A-Za-z0-9_=-]+$/.test(verification))throw new Error('Invalid Google verification token')
 const full=combine('data','episodes','guide','core','shared','dates','render','page')
 const render=read('render.js')
 const {seasons,dates,paths}=vm.runInNewContext(full+';({seasons,dates,paths:[...routes.keys()]})')
@@ -16,7 +18,7 @@ fs.rmSync('dist',{recursive:true,force:true})
 for(const p of paths){
  fs.mkdirSync('dist'+p,{recursive:true})
  const html=page(p).replaceAll('href="/','href="'+base+'/').replaceAll('src="/','src="'+base+'/').replaceAll('srcset="/','srcset="'+base+'/').replaceAll(', /art/',', '+base+'/art/')
- fs.writeFileSync('dist'+p+'index.html',html)
+ fs.writeFileSync('dist'+p+'index.html',p==='/'&&verification?html.replace('</head>',`<meta name="google-site-verification" content="${verification}"></head>`):html)
 }
 fs.cpSync('src/art','dist/art',{recursive:true})
 fs.copyFileSync('src/icon.png','dist/icon.png')
