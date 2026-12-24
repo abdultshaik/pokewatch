@@ -1,5 +1,6 @@
 {
     "framework": null,
     "buildCommand": "node build.mjs",
-    "outputDirectory": "dist"
+    "outputDirectory": "dist",
+    "rewrites": [{"source": "/googlea6181b9fc56571bd.html", "destination": "/art/googlea6181b9fc56571bd.html"}]
 }
