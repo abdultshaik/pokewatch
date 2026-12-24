@@ -1,0 +1,16 @@
+{
+  "name": "pokewatch",
+  "version": "1.0.0",
+  "description": "Unofficial Pokémon anime watch guide",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "python3 -m http.server 8080 --directory dist"
+  },
+  "keywords": ["pokemon", "anime", "watch-guide"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  }
+}
