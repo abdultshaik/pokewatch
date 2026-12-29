@@ -67,9 +67,64 @@ function releaseOrder(){
 }
 const feedback='<p><a href="https://github.com/abdultshaik/pokewatch/issues/new">Report a correction on GitHub</a> (public, requires sign-in).</p>'
 for(const p of Object.keys(guides))routes.set(p,{})
-const indexable=p=>routes.has(p)&&p!=='/journey/'&&routes.get(p).i==null&&routes.get(p).r?.type!=='Special'
+// A dedicated episode URL enters the sitemap only after individual editorial review.
+const episodeNotes=new Map(`10-31|Look for Gardenia here, then return for the Eterna Gym match in The Grass Menagerie. The two titles are easy to confuse when searching for the battle.
+07-48|This is the Slakoth and Snorlax story at the banana garden. It works as a short comedy break if you’re revisiting Hoenn between Gym challenges.
+14-40|The Club Battle has already started. Go back one episode for the tournament setup, then keep watching for the next round after Cilan and Ash take the field.
+23-44|This is the third part of the Sword and Shield run. Begin with episode 42 to see why Ash and Goh are investigating Galar, and keep episode 45 for the resolution.
+25-50|The story revisits Banette and the question of a lost bond. It belongs to Ash’s farewell stretch, after the championship battles.
+10-14|Brock and a wild Nuzleaf take center stage. Look for the episode where the group gets separated if your service lists the title with different punctuation.
+20-12|Follow Team Rocket and Bewear for a look at the Alola hideout. This is a useful detour if their unusual living arrangements have you confused.
+23-14|Ash and Goh head to the Desert Resort in Unova. For viewers following Goh’s team, this is the raid involving a giant Golurk.
+18-01|This opens the English Kalos Quest checklist and continues Serena’s interest in performing. If your app groups all XY episodes together, use the title to find the season boundary.
+25-25|Start here for the opening of the Masters Eight tournament. Watch the previous episode first if you want the context for Ash’s preparations.
+25-42|Watch this for Ash and Goh’s parting decisions. Keep going for the concluding stretch of Ash’s travels before switching to Horizons.
+12-29|Look for the forest story involving Tangrowth and an ailing tree. It makes a useful standalone pick for viewers interested in how Pokémon help their habitat.
+25-24|This is the lead-in to the Masters Eight. It revisits Ash’s earlier partners and rivals before the tournament opens in the next episode.
+25-31|This is the Cynthia and Ash semifinal opener. Allow time for the next two episodes if you want to see the match through.
+25-53|This is Ash and Pikachu’s farewell episode. The final entry in this English checklist is a separate special, so the episode count can look different elsewhere.
+07-10|Start May’s Fallarbor Contest story here before the competition continues in the next episode. Look for Drew and the introduction of a new rival.
+09-47|Finish Battle Frontier here before moving to Diamond and Pearl. The episode closes out the group’s travels and sets up Ash’s next destination.
+12-08|Pikachu and Piplup are separated from their trainers. Search for the island story if you’re following the friendship between these two partners.
+14-35|A string of Audino disappearances turns this into a mystery. Pick it for Cilan’s detective work rather than the Gym challenge.
+25-09|This is Ash’s World Coronation Series match against Marnie in Spikemuth. It comes before the Masters Eight tournament.
+25-35|This is the opening of Ash’s final match with Leon. Stay through episode 38 for the full battle.
+17-39|The summer camp is already underway. Start with the camp arrival one episode earlier to meet the other teams before the film project.
+18-28|Look for the Noibat egg and the first attempts at flight. This is a starting point for following Noibat’s place on Ash’s Kalos team.
+18-44|This is the Anistar City lead-in featuring Olympia. Pair it with the next episode for the Gym battle.
+09-24|Ash challenges Anabel at the Battle Tower. Save the following episode for the rematch rather than treating this as the end of the challenge.
+10-37|This is the Eterna Gym match against Gardenia. For the earlier encounter in the forest, go back to episode 31.
+14-12|The schoolchildren’s attachment to Trubbish drives this story. It also introduces an Egg that matters later on Ash’s Unova journey.
+25-20|Follow Goh’s Project Mew trial involving a Sea Mauville challenge. This belongs to his research storyline, separate from Ash’s tournament bracket.
+10-27|Watch the preceding episode for the Floaroma Contest setup. This installment focuses on Dawn’s contest battles and her rivalry with Kenny.
+18-15|This is a Jessie and Wobbuffet story. A chance encounter gives Jessie a reason to reconsider life with Team Rocket.
+04-04|Look for the National Park Bug-Catching Contest and Casey’s return. This is the Johto contest featuring Beedrill, distinct from May’s later Pokémon Contests.
+04-35|Wobbuffet has the key to Team Rocket’s plan, literally. The pursuit makes this a self-contained choice for a Team Rocket rewatch.
+09-04|The Battle Arena challenge pits Ash against Greta. Choose this entry for the Frontier Brain battle, before the later Battle Tower arc.
+07-30|This is the Petalburg Gym showdown with Norman. Start one episode earlier for the family reunion and the setup to Ash’s challenge.
+07-35|Ash’s Badge goes missing in a story about a giant Whiscash. Watch after Petalburg if you want the context for why it matters.
+01-08|A.J.’s Sandshrew gives Ash a different example of how a trainer can prepare for battle. This is a detour between the Cerulean Gym and the Pokémon school.
+07-14|Team Magma and Team Aqua clash at Mt. Chimney. Include this episode if you’re following the two teams’ plans through Hoenn.
+25-18|Ash and Lucario train with Greninja. This is a useful bridge between their Kalos connection and Lucario’s later tournament battles.
+10-09|This is the Buneary encounter to watch for Dawn’s team. It also starts a recurring connection between Buneary and Pikachu.
+10-51|This concludes the Hearthome tag tournament. Start two episodes earlier to follow the pairing of Ash and Paul from the beginning.
+07-43|This is the Weather Institute story featuring Castform. It follows the continuing struggle between Team Aqua and Team Magma.
+05-64|Close the Johto run here and continue with Pokémon Advanced. Look one episode earlier for the original group’s goodbye before Ash heads for Hoenn.`.split('\n').map(line=>line.split('|')))
+const noteFor=(r,i)=>episodeNotes.get(pad(r.season)+'-'+pad(i+1))
+const indexable=p=>{
+ const entry=routes.get(p)
+ return Boolean(entry&&p!=='/journey/'&&entry.r?.type!=='Special'&&(entry.i==null||noteFor(entry.r,entry.i)?.length>=85))
+}
 const guideNav=()=>'<nav class="resources" aria-label="More viewing guides">'+Object.entries(guides).map(([p,[title]])=>link(p,title)).join('')+'</nav>'
 function extra(path,r,i){
+ if(i!=null&&noteFor(r,i)){
+  const grade=r.grades[i],left=r.eps.length-i-1
+  const advice={E:'Both Essential and Skip filler keep this episode.',R:'Skip filler keeps this optional character or side story. Essential only leaves it out.',M:'Skip filler keeps this mixed entry for continuity. Essential only leaves it out.',F:'Both shorter paths skip this standalone story.'}
+  const adjacent=[i-1,i+1].filter(j=>r.eps[j]!=null)
+  return `<section class="prose"><h2>Where this episode fits</h2><p>${esc(noteFor(r,i))}</p>
+  <p>${advice[grade]} These are ${link('/guide/','fan recommendations')}. ${left?left+' more episodes follow in this season (about '+time(left)+').':'This closes the season.'}</p>
+  <h2>Find your place in ${esc(r.title)}</h2><p>${adjacent.map(j=>link(episodePath(r,j),code(r.season,j+1)+' · '+r.eps[j])).join(' · ')}</p><p>${link('/essential-episodes/','Essential path')} · ${link('/filler-list/','Filler list')} · ${link('/where-to-watch/','Where to watch')}</p></section>`
+ }
  if(i!=null)return '<p class="prose">'+link(r.grades[i]==='F'?'/filler-list/':'/essential-episodes/','Compare viewing paths')+'</p>'
  if(r?.season)return `<section class="panel prose"><h2>Plan this season</h2><p>${time(r.eps.length)} for all episodes. ${link('/filler-list/','Skip filler')} keeps ${eligible(r,'S').length} episodes. ${link('/essential-episodes/','Essential only')} keeps ${eligible(r,'E').length}. These estimates use 22 minutes per episode.</p>${r.breaks.map(m=>'<p>After '+link(episodePath(r,m.after-1),r.eps[m.after-1])+', try '+link(m.path,m.title)+'.</p>').join('')}${link(r.season>25?'/horizons/':'/ash/','See the full story arc')}</section>`
  if(r?.type==='Movie'){
