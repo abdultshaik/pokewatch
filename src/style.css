@@ -107,3 +107,18 @@ dialog::backdrop{background:#030711d9}dialog p{margin:16px 0;color:var(--muted)}
  .pageNumbers{grid-column:1/-1;grid-row:1}
  .pageNumbers .btn{flex:1;min-width:0;max-width:48px}
 }
+
+.resources{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem;margin-block:1rem}
+.resources a,.quick a{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.quick{padding:1rem 0;display:flex;gap:1.4rem;flex-wrap:wrap}
+.directory{padding-left:1.3rem}
+.prose{overflow-wrap:anywhere}
+.prose li{padding-left:.25rem}
+#calc input{display:block;background:var(--bg);color:inherit;border:1px solid var(--line);font:inherit;padding:.6rem;border-radius:.6rem;max-width:100%}
+#calc .controls>*{min-width:0;max-width:100%}
+#answer{font-weight:700;color:var(--green)}
+#directory{margin-top:2rem}
+#pager{min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@media(max-width:600px){.quick{gap:.55rem 1rem}.prose ol,.prose ul{padding-left:1.25rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

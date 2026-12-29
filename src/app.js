@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
-const current=byId(Number(document.body.dataset.current)),number=Number(document.body.dataset.number),path=location.pathname.slice(base.length)
+const current=byId(Number(document.body.dataset.current)),number=Number(document.body.dataset.number),path=location.pathname.slice(base.length).replace(/index[.]html$/,'').replace(/([^/])$/,'$1/')
 const key='pokewatch.v6',syncKey='pokewatch.sync.v6'
 let state=empty(),locked=false,undo=[],timer,syncRevision=null,syncBusy=false,dirty=false,conflict=false
 function warn(t){$('#alert').hidden=!t;$('#alert').textContent=t}
@@ -26,14 +26,16 @@ function persist(){
  }catch{warn('This browser cannot save changes. Export a backup in My Journey before leaving.');return false}
 }
 function commit(){
+ const oldSeen=state.seen
  state.seen=rows.filter(r=>r.eps?state.episodes[r.id].length===r.eps.length:state.seen.includes(r.id)).map(r=>r.id)
+ if(series.some(r=>!oldSeen.includes(r.id)&&state.seen.includes(r.id)))metric("Season completed")
  dirty=syncRevision!=null
  const ok=persist();paint()
  
 }
 function toggleTitle(r,i){
  if(r.eps){
-  const a=state.episodes[r.id];state.episodes[r.id]=a.includes(i)?a.filter(j=>j!==i):[...a,i];state.last=r.id
+  const a=state.episodes[r.id];if(!a.includes(i))metric('Episode marked');state.episodes[r.id]=a.includes(i)?a.filter(j=>j!==i):[...a,i];state.last=r.id
  }else state.seen=state.seen.includes(r.id)?state.seen.filter(id=>id!==r.id):[...state.seen,r.id]
  commit()
 }
@@ -45,7 +47,7 @@ function updateMarks(){
  }
  const totalSeen=progressCount(state)
  for(const b of all('[data-bar]'))b.value=+b.dataset.bar?state.episodes[b.dataset.bar].length:totalSeen
- all('[data-count]').forEach(b=>{const r=byId(+b.dataset.count);b.textContent=state.episodes[r.id].length+' / '+r.eps.length+' watched'})
+ all('[data-count]').forEach(b=>{const r=byId(+b.dataset.count);b.textContent=state.episodes[r.id].length+' / '+r.eps.length+' watched · '+Math.floor(100*state.episodes[r.id].length/r.eps.length)+'%'})
  all('[data-total]').forEach(b=>b.textContent=totalSeen.toLocaleString())
 }
 function paint(){
@@ -70,13 +72,13 @@ function paint(){
     const i=eligible(r,state.filter).find(i=>r!==current||i>=number)
     if(i!=null){target=[r,i];break}
    }
-   if(target)$('#filteredNext').innerHTML='<a class="place" href="'+target[0].path+'#ep-'+(target[1]+1)+'">Next in '+labels[state.filter]+' · '+code(target[0].season,target[1]+1)+'</a>'
+   $('#filteredNext').replaceChildren();if(target)$('#filteredNext').innerHTML='<a class="place" href="'+target[0].path+'#ep-'+(target[1]+1)+'">Next in '+labels[state.filter]+' · '+code(target[0].season,target[1]+1)+'</a>'
   }else $('#filteredNext').replaceChildren()
  }
  if($('#stats'))journeyStats()
  updateMarks()
 }
-all('[data-mode]').forEach(b=>b.onchange=()=>{state.filter=b.value;commit()})
+all('[data-mode]').forEach(b=>b.onchange=()=>{state.filter=b.value;commit();metric('Viewing filter changed')})
 all('[data-movies]').forEach(b=>b.onchange=()=>{state.showMovies=b.checked;commit()})
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-mark]')
@@ -180,7 +182,7 @@ function legacyRoute(){
  else if(['series','movies','journey'].includes(k))location.replace((k==='series'?r:k==='movies'?films[n-1]:null)?.path||base+'/'+k+'/')
 }
 function loadScript(url){
- return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=base+url+'?v=6';el.onload=resolve;el.onerror=reject;document.head.append(el)})
+ return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=base+url+'?v=9';el.onload=resolve;el.onerror=reject;document.head.append(el)})
 }
 $('.find').onclick=async()=>{
  const d=$('#search');d.showModal();$('#query').focus()
@@ -199,3 +201,11 @@ function start(){
 }
 if($('#stats'))loadScript('/journey.js').then(start).catch(()=>warn('Could not load the planner. Please reload.'))
 else start()
+function metric(name){
+ if(navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl&&typeof window.va==='function'){
+  try{window.va('event',{name})}catch{}
+ }
+}
+$('#resume')?.addEventListener('click',()=>metric('Resume selected'))
+$('#query').addEventListener('input',()=>metric('Search used'),{once:true})
+if(path==='/')metric('Watch order viewed')
